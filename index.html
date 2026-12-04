@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>KAI 입찰 공고</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef1f4;
+        --ink: #141a21;
+        --ink-2: #4a5560;
+        --ink-3: #7c8794;
+        --line: #dde3e9;
+        --accent: #0b4f8a;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3eef7;
+        --urgent: #b42318;
+        --urgent-soft: #fdecea;
+        --warn-bg: #fdf6e3;
+        --warn-line: #e8d48a;
+        --warn-ink: #6b5410;
+        --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 16px rgba(16, 24, 40, .05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1216;
+          --surface: #171d23;
+          --surface-2: #1e262e;
+          --ink: #eef2f5;
+          --ink-2: #aab6c0;
+          --ink-3: #77828d;
+          --line: #2a343e;
+          --accent: #5ea8e8;
+          --accent-ink: #0b1622;
+          --accent-soft: #1c3049;
+          --urgent: #ff8a7a;
+          --urgent-soft: #3d1f1b;
+          --warn-bg: #2e2a17;
+          --warn-line: #5c5224;
+          --warn-ink: #e3cf8a;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        line-height: 1.5;
+      }
+      button, a.btn { min-height: 2.75rem; }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- header ---------- */
+      header.top { padding: 28px 0 8px; }
+      header.top h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.02em; }
+      header.top p.sub { margin: 0; color: var(--ink-2); font-size: .95rem; }
+      .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; min-width: 108px; box-shadow: var(--shadow);
+      }
+      .stat .num { font-size: 1.25rem; font-weight: 750; letter-spacing: -.01em; }
+      .stat .lbl { font-size: .78rem; color: var(--ink-3); margin-top: 1px; }
+      .scope-note { color: var(--ink-3); font-size: .82rem; margin: 12px 2px 0; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        position: sticky; top: 0; z-index: 5;
+        background: var(--bg);
+        padding: 14px 0 10px;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      }
+      .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+      .seg button {
+        border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+        font: inherit; font-size: .88rem; font-weight: 600;
+        padding: 6px 14px; border-radius: 999px; min-height: 2.25rem;
+      }
+      .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+      .controls .count { margin-left: auto; color: var(--ink-3); font-size: .85rem; }
+
+      /* ---------- list ---------- */
+      .day-group { margin-top: 18px; }
+      .day-head {
+        display: flex; align-items: baseline; gap: 8px;
+        font-size: .92rem; font-weight: 700; color: var(--ink-2); margin: 0 2px 8px;
+      }
+      .day-head .dday { color: var(--urgent); font-weight: 800; }
+      .day-head .dday.soon { color: var(--accent); }
+      .card {
+        display: block; width: 100%; text-align: left; cursor: pointer;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 18px; margin-bottom: 10px; box-shadow: var(--shadow);
+        font: inherit; color: inherit;
+      }
+      .card:hover { border-color: var(--accent); }
+      .card:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .card .row1 { display: flex; gap: 10px; align-items: flex-start; }
+      .card h2 { font-size: 1.02rem; line-height: 1.45; margin: 0; font-weight: 700; letter-spacing: -.01em; flex: 1; }
+      .price { font-weight: 800; font-size: 1.02rem; white-space: nowrap; color: var(--accent); }
+      .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--ink-2); font-size: .86rem; }
+      .meta b { color: var(--ink); font-weight: 600; }
+      .snippet {
+        margin: 10px 0 0; color: var(--ink-2); font-size: .9rem; line-height: 1.55;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .card .go { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 700; color: var(--accent); }
+      .badge-re {
+        display: inline-block; font-size: .72rem; font-weight: 700; color: var(--urgent);
+        background: var(--urgent-soft); border-radius: 5px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px;
+      }
+
+      footer.foot { margin-top: 34px; color: var(--ink-3); font-size: .8rem; line-height: 1.6; }
+
+      /* ---------- detail ---------- */
+      #detailView { display: none; }
+      body.showing-detail #listView { display: none; }
+      body.showing-detail #detailView { display: block; }
+      .back-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        color: var(--ink); font: inherit; font-size: .9rem; font-weight: 600;
+        padding: 8px 16px 8px 12px; cursor: pointer; margin: 20px 0 16px; box-shadow: var(--shadow);
+      }
+      .detail-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 20px; box-shadow: var(--shadow); }
+      .detail-card h1 { font-size: 1.3rem; line-height: 1.4; margin: 0 0 4px; letter-spacing: -.015em; }
+      .detail-card .instt { color: var(--ink-2); font-size: .95rem; margin: 0 0 18px; }
+      .deadline-banner {
+        display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline;
+        background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px;
+      }
+      .deadline-banner .d { font-size: 1.15rem; font-weight: 800; }
+      .deadline-banner .t { color: var(--ink-2); font-size: .9rem; }
+      .deadline-banner.urgent { background: var(--urgent-soft); }
+      .deadline-banner.urgent .d { color: var(--urgent); }
+      dl.fields { display: grid; grid-template-columns: 92px 1fr; gap: 10px 14px; margin: 0 0 20px; font-size: .94rem; }
+      dl.fields dt { color: var(--ink-3); font-weight: 600; }
+      dl.fields dd { margin: 0; font-weight: 600; word-break: break-all; }
+      dl.fields dd .won { color: var(--ink-2); font-weight: 500; font-size: .86rem; }
+      .desc-head { font-size: .95rem; font-weight: 800; margin: 0 0 8px; }
+      .desc-body { font-size: .98rem; line-height: 1.7; color: var(--ink); margin: 0; white-space: pre-line; }
+      .desc-src { color: var(--ink-3); font-size: .8rem; margin-top: 10px; }
+      .no-desc {
+        background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px;
+        padding: 14px 16px; color: var(--warn-ink); font-size: .93rem; line-height: 1.6;
+      }
+      .no-desc b { display: block; margin-bottom: 2px; }
+      a.btn-primary {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin-top: 22px; background: var(--accent); color: var(--accent-ink);
+        text-decoration: none; font-weight: 750; font-size: 1rem;
+        border-radius: 10px; padding: 13px 18px;
+      }
+      a.btn-primary:hover { filter: brightness(1.08); }
+      .ext-note { text-align: center; color: var(--ink-3); font-size: .8rem; margin-top: 8px; }
+      @media (max-width: 480px) {
+        .card .row1 { flex-direction: column; gap: 2px; }
+        .price { font-size: .98rem; }
+        dl.fields { grid-template-columns: 78px 1fr; }
+        .controls .count { margin-left: 0; width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= 목록 ================= -->
+      <div id="listView">
+        <header class="top">
+          <h1>살아있는 KAI·국방 R&amp;D 입찰공고</h1>
+          <p class="sub">KAI(한국항공우주산업)가 할 만한 공고와 국방·항공 맥락의 연구개발·AX 공고만 골랐습니다. 공고를 누르면 어떤 사업인지 확인할 수 있습니다.</p>
+          <div class="stats">
+            <div class="stat"><div class="num" id="statCount">–</div><div class="lbl">진행 중 공고</div></div>
+            <div class="stat"><div class="num" id="statTotal">–</div><div class="lbl">추정가격 합계</div></div>
+            <div class="stat"><div class="num" id="statUrgent">–</div><div class="lbl">D-4 이내 마감</div></div>
+          </div>
+          <p class="scope-note">기준: 2026년 12월 4일 11:10 (KST) · 출처: 나라장터(G2B)</p>
+        </header>
+
+        <div class="controls">
+          <div class="seg" role="group" aria-label="정렬">
+            <button type="button" id="sortClose" aria-pressed="true">마감 임박순</button>
+            <button type="button" id="sortPrice" aria-pressed="false">금액 큰 순</button>
+          </div>
+          <span class="count" id="listCount"></span>
+        </div>
+
+        <main id="listMain"></main>
+
+        <footer class="foot">
+          같은 제목이 여러 건이면 재공고이거나 차수가 다른 별개 공고입니다. 마감일은 나라장터 API 기준(KST)입니다.<br />
+          이 페이지는 2026-12-04 기준 스냅샷이라 새 공고나 마감 변경은 반영되지 않습니다.
+        </footer>
+      </div>
+
+      <!-- ================= 상세 ================= -->
+      <div id="detailView">
+        <button type="button" class="back-btn" id="backBtn">← 목록으로</button>
+        <article class="detail-card" id="detailCard"></article>
+      </div>
+
+    </div>
+
+    <script>
+      var REF_DATE = "2026-12-04"; // 스냅샷 기준일 (D-day 계산 기준)
+
+      var ITEMS = [
+        { no: "R26BK01851228", ord: "001", title: "온디바이스 형태의 AI 의사결정체계 개발 실증 사업", instt: "국방부 국군재정관리단", posted: "2026-11-30", close: "2026-12-07 11:00", price: 545454545, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01851228&bidPbancOrd=001", method: "rfo_text", summary: "육군 전투지휘훈련단 데이터를 기반으로 군 Domain에 특화된 LLM을 온디바이스 형태로 구축하여 업무효율성 향상 및 의사결정 지원을 위한 AI 시범 서비스를 구축 및 적용하는 사업임." },
+        { no: "R26BK01851228", ord: "000", title: "온디바이스 형태의 AI 의사결정체계 개발 실증 사업", instt: "국방부 국군재정관리단", posted: "2026-11-24", close: "2026-12-07 11:00", price: 545454545, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01851228&bidPbancOrd=000", method: "rfo_text", summary: "육군 전투지휘훈련단 데이터를 기반으로 군 Domain에 특화된 LLM을 온디바이스 형태로 구축하여 업무효율성 향상 및 의사결정 지원을 위한 AI 시범 서비스를 구축 및 적용하는 사업임." },
+        { no: "R26BK01789749", ord: "000", title: "달 착륙선 착지 신호 장치 개발", instt: "한국항공우주연구원", posted: "2026-10-25", close: "2026-12-08 10:00", price: 1583909091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01789749&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01851223", ord: "000", title: "27년 항공기 위치정보시스템(AIS) 유지보수 용역", instt: "조달청 인천지방조달청", posted: "2026-11-24", close: "2026-12-08 10:00", price: 140818182, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01851223&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01852941", ord: "000", title: "차세대발사체 극저온시험실-1 축소형 탱크 추진제 거동 모사 시험장치 구축(재공고)", instt: "한국항공우주연구원", posted: "2026-11-24", close: "2026-12-08 10:00", price: 2413272727, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01852941&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01860731", ord: "000", title: "(재공고)달 착륙선 지상비행시험모델 개발", instt: "한국항공우주연구원", posted: "2026-11-27", close: "2026-12-08 10:00", price: 21554545455, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860731&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01796531", ord: "000", title: "천리안위성 5호 지상 송수신시스템 개발 용역", instt: "한국항공우주연구원", posted: "2026-10-28", close: "2026-12-08 10:00", price: 8552727273, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01796531&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01792524", ord: "000", title: "차세대 전투기 기체구조 모델링 및 설계/해석 지원 용역", instt: "국방과학연구소", posted: "2026-10-27", close: "2026-12-08 10:00", price: 3119090909, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01792524&bidPbancOrd=000", method: "rfo_text", summary: "본 일반용역은 차세대 전투기 기체구조의 설계 모델링 및 해석 지원 용역으로써 국과연에서 제시하는 차세대 전투기 형상 및 기본 설계를 기반으로 기체구조 설계 모델링 및 해석 업무를 지원하고 전기체 기체구조 모델링을 지원하는 용역을 말함." },
+        { no: "R26BK01799525", ord: "001", title: "AI기반 해안경계작전체계(지작사) 2차 선행연구 용역", instt: "국방부 국군재정관리단", posted: "2026-11-06", close: "2026-12-09 11:00", price: 82749091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01799525&bidPbancOrd=001", method: "rfo_text", summary: "(가칭)2차 국방개혁 부대개편과 병력자원 감소로 인해 향후 해안대대 중심으로 AI기술을 적용한 과학화 경계체계로 전환이 요구됨에 따라 지작사의 “AI기반 해안경계작전체계”를 구축하기 위한 사업임." },
+        { no: "R26BK01814306", ord: "000", title: "AI기반 해안경계작전체계(지작사) 2차 선행연구 용역", instt: "국방부 국군재정관리단", posted: "2026-11-06", close: "2026-12-09 11:00", price: 82749091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01814306&bidPbancOrd=000", method: "rfo_text", summary: "(가칭)2차 국방개혁 부대개편과 병력자원 감소로 인해 향후 해안대대 중심으로 AI기술을 적용한 과학화 경계체계로 전환이 요구됨에 따라 지작사의 “AI기반 해안경계작전체계”를 구축하기 위한 사업임." },
+        { no: "R26BK01799525", ord: "000", title: "AI기반 해안경계작전체계(지작사) 2차 선행연구 용역", instt: "국방부 국군재정관리단", posted: "2026-10-29", close: "2026-12-09 11:00", price: 82749091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01799525&bidPbancOrd=000", method: "rfo_text", summary: "(가칭)2차 국방개혁 부대개편과 병력자원 감소로 인해 향후 해안대대 중심으로 AI기술을 적용한 과학화 경계체계로 전환이 요구됨에 따라 지작사의 “AI기반 해안경계작전체계”를 구축하기 위한 사업임." },
+        { no: "R26BK01873737", ord: "000", title: "(재공고) 고체로켓 추진기관용 제트베인 작동 하중 특성평가", instt: "국방과학연구소", posted: "2026-12-02", close: "2026-12-10 10:00", price: 178090909, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01873737&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01848903", ord: "000", title: "26~28-N-AI 기반 지능형 대잠훈련분석체계 구축", instt: "국방부 국군재정관리단", posted: "2026-11-23", close: "2026-12-10 11:00", price: 3898040855, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01848903&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01867422", ord: "000", title: "[글로컬대학사업] 국방로봇웨어러블 전주기지원센터 국방 피지컬 AI 통합관제 S/W 연구개발 용역", instt: "건양대학교 산학협력단", posted: "2026-11-30", close: "2026-12-11 10:00", price: 110000000, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01867422&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01866360", ord: "000", title: "온디바이스 형태의 AI 의사결정체계 개발 실증 사업", instt: "국방부 국군재정관리단", posted: "2026-11-30", close: "2026-12-11 11:00", price: 545454545, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866360&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01868936", ord: "000", title: "(2단계) AI, 빅데이터 기반 기뢰전작전지원체계 구축사업", instt: "국방부 국군재정관리단", posted: "2026-12-01", close: "2026-12-14 11:00", price: 1414545455, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868936&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01809284", ord: "001", title: "천리안위성 5호 비행역학시스템 개발 용역", instt: "한국항공우주연구원", posted: "2026-11-04", close: "2026-12-15 10:00", price: 890909091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01809284&bidPbancOrd=001", method: "rfo_text", summary: "천리안위성 5호의 안정적인 관측 임무 수행을 위한 운영 기반 확보. 천리안위성 5호는 정지궤도에서 기상과 우주기상을 관측하여 위험기상 감시와 예측을 지원하고, 국가 기상위성 관측체계의 연속성을 확보하기 위해 개발된다." },
+        { no: "R26BK01809340", ord: "000", title: "천리안위성 5호 비행역학시스템 개발 용역", instt: "한국항공우주연구원", posted: "2026-11-04", close: "2026-12-15 10:00", price: 890909091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01809340&bidPbancOrd=000", method: "rfo_text", summary: "천리안위성 5호의 안정적인 관측 임무 수행을 위한 운영 기반 확보. 천리안위성 5호는 정지궤도에서 기상과 우주기상을 관측하여 위험기상 감시와 예측을 지원하고, 국가 기상위성 관측체계의 연속성을 확보하기 위해 개발된다." },
+        { no: "R26BK01809284", ord: "000", title: "천리안위성 5호 비행역학시스템 개발 용역", instt: "한국항공우주연구원", posted: "2026-11-04", close: "2026-12-15 10:00", price: 890909091, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01809284&bidPbancOrd=000", method: "rfo_text", summary: "천리안위성 5호의 안정적인 관측 임무 수행을 위한 운영 기반 확보. 천리안위성 5호는 정지궤도에서 기상과 우주기상을 관측하여 위험기상 감시와 예측을 지원하고, 국가 기상위성 관측체계의 연속성을 확보하기 위해 개발된다." },
+        { no: "R26BK01823108", ord: "000", title: "초소형위성체계 활용시스템 하드웨어 구축", instt: "한국항공우주연구원", posted: "2026-11-11", close: "2026-12-22 10:00", price: 1844181818, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01823108&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01817853", ord: "000", title: "초소형체계 민임무연동체 운영시스템 하드웨어 구축 용역", instt: "한국항공우주연구원", posted: "2026-11-09", close: "2026-12-22 10:00", price: 3024272727, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01817853&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01839903", ord: "000", title: "국방AI데이터센터 구축 ISP 수립 사업", instt: "조달청 서울지방조달청", posted: "2026-11-24", close: "2027-01-05 10:00", price: 606363636, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01839903&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01852726", ord: "000", title: "피지컬 AI를 위한 환경인식 및 SLAM 기술 검증 지원", instt: "국방과학연구소", posted: "2026-11-24", close: "2027-01-05 10:00", price: 2941090909, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01852726&bidPbancOrd=000", method: "title_fallback", summary: "" },
+        { no: "R26BK01857391", ord: "000", title: "KPS 위성 1호기 제품보증 기술용역", instt: "한국항공우주연구원", posted: "2026-11-30", close: "2027-01-11 12:00", price: 868363636, url: "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857391&bidPbancOrd=000", method: "title_fallback", summary: "" }
+      ];
+
+      var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+      function parseDate(s) {
+        var p = s.split(/[- :]/);
+        return new Date(+p[0], +p[1] - 1, +p[2], +(p[3] || 0), +(p[4] || 0));
+      }
+      function fmtDate(s) {
+        var d = parseDate(s);
+        return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEKDAYS[d.getDay()] + ")";
+      }
+      function fmtDateShort(s) {
+        var d = parseDate(s);
+        return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEKDAYS[d.getDay()] + ")";
+      }
+      function fmtTime(s) {
+        var p = s.split(" ");
+        return p.length > 1 ? p[1] : "";
+      }
+      function dday(s) {
+        var ref = parseDate(REF_DATE);
+        var c = parseDate(s.split(" ")[0]);
+        return Math.round((c - ref) / 86400000);
+      }
+      function fmtEok(price) {
+        var v = price / 100000000;
+        var str = (Math.round(v * 10) / 10).toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+        return str + "억 원";
+      }
+      function fmtWon(price) {
+        return price.toLocaleString("ko-KR") + "원";
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function isRe(title) { return title.indexOf("재공고") !== -1; }
+      function cleanTitle(title) { return title.replace(/\(재공고\)\s*/g, "").replace(/\s*\(재공고\)/g, "").trim(); }
+
+      /* ---------- stats ---------- */
+      var total = ITEMS.reduce(function (a, it) { return a + it.price; }, 0);
+      var urgentCount = ITEMS.filter(function (it) { return dday(it.close) <= 4; }).length;
+      document.getElementById("statCount").textContent = ITEMS.length + "건";
+      document.getElementById("statTotal").textContent = "약 " + Math.round(total / 100000000) + "억 원";
+      document.getElementById("statUrgent").textContent = urgentCount + "건";
+
+      /* ---------- list ---------- */
+      var sortMode = "close";
+      var listMain = document.getElementById("listMain");
+
+      function cardHTML(it, idx) {
+        var d = dday(it.close);
+        var html = '<button type="button" class="card" data-idx="' + idx + '">';
+        html += '<span class="row1"><h2>';
+        if (isRe(it.title)) html += '<span class="badge-re">재공고</span>';
+        html += esc(cleanTitle(it.title)) + '</h2>';
+        html += '<span class="price">' + fmtEok(it.price) + '</span></span>';
+        html += '<span class="meta"><span>기관 <b>' + esc(it.instt) + '</b></span>';
+        html += '<span>마감 <b>' + fmtDateShort(it.close) + ' ' + fmtTime(it.close) + '</b></span>';
+        html += '<span>공고일 ' + it.posted.replace(/-/g, ".") + '</span></span>';
+        if (it.method === "rfo_text" && it.summary) {
+          html += '<span class="snippet">' + esc(it.summary) + '</span>';
+        }
+        html += '<span class="go">상세 보기 →</span>';
+        html += '</button>';
+        return html;
+      }
+
+      function renderList() {
+        var sorted = ITEMS.map(function (it, i) { return { it: it, i: i }; });
+        if (sortMode === "close") {
+          sorted.sort(function (a, b) { return a.it.close < b.it.close ? -1 : a.it.close > b.it.close ? 1 : b.it.price - a.it.price; });
+        } else {
+          sorted.sort(function (a, b) { return b.it.price - a.it.price; });
+        }
+        document.getElementById("listCount").textContent = "총 " + sorted.length + "건 · " + (sortMode === "close" ? "마감 임박순" : "금액 큰 순");
+
+        var html = "";
+        if (sortMode === "close") {
+          var lastDay = "";
+          sorted.forEach(function (entry) {
+            var day = entry.it.close.split(" ")[0];
+            if (day !== lastDay) {
+              if (lastDay) html += "</section>";
+              var d = dday(entry.it.close);
+              html += '<section class="day-group"><h3 class="day-head">' + fmtDate(entry.it.close) + ' 마감 ';
+              html += '<span class="dday' + (d > 4 ? " soon" : "") + '">D-' + d + '</span></h3>';
+              lastDay = day;
+            }
+            html += cardHTML(entry.it, entry.i);
+          });
+          if (lastDay) html += "</section>";
+        } else {
+          html = '<section class="day-group">';
+          sorted.forEach(function (entry) { html += cardHTML(entry.it, entry.i); });
+          html += "</section>";
+        }
+        listMain.innerHTML = html;
+        var cards = listMain.querySelectorAll(".card");
+        for (var k = 0; k < cards.length; k++) {
+          cards[k].addEventListener("click", function () {
+            openDetail(+this.getAttribute("data-idx"));
+          });
+        }
+      }
+
+      var sortCloseBtn = document.getElementById("sortClose");
+      var sortPriceBtn = document.getElementById("sortPrice");
+      function setSort(mode) {
+        sortMode = mode;
+        sortCloseBtn.setAttribute("aria-pressed", mode === "close" ? "true" : "false");
+        sortPriceBtn.setAttribute("aria-pressed", mode === "price" ? "true" : "false");
+        renderList();
+      }
+      sortCloseBtn.addEventListener("click", function () { setSort("close"); });
+      sortPriceBtn.addEventListener("click", function () { setSort("price"); });
+
+      /* ---------- detail ---------- */
+      var detailCard = document.getElementById("detailCard");
+      var lastScroll = 0;
+
+      function openDetail(idx) {
+        var it = ITEMS[idx];
+        var d = dday(it.close);
+        var html = "";
+        html += "<h1>";
+        if (isRe(it.title)) html += '<span class="badge-re">재공고</span>';
+        html += esc(cleanTitle(it.title)) + "</h1>";
+        html += '<p class="instt">' + esc(it.instt) + "</p>";
+
+        html += '<div class="deadline-banner' + (d <= 4 ? " urgent" : "") + '">';
+        html += '<span class="d">마감 D-' + d + '</span>';
+        html += '<span class="t">' + fmtDate(it.close) + " " + fmtTime(it.close) + "까지 (기준일 12/4)</span></div>";
+
+        html += '<dl class="fields">';
+        html += "<dt>추정가격</dt><dd>" + fmtEok(it.price) + ' <span class="won">(' + fmtWon(it.price) + ")</span></dd>";
+        html += "<dt>공고일</dt><dd>" + fmtDate(it.posted) + "</dd>";
+        html += "<dt>마감일시</dt><dd>" + fmtDate(it.close) + " " + fmtTime(it.close) + "</dd>";
+        html += "<dt>공고번호</dt><dd>" + it.no + "-" + it.ord + "</dd>";
+        html += "<dt>발주기관</dt><dd>" + esc(it.instt) + "</dd>";
+        html += "</dl>";
+
+        html += '<h2 class="desc-head">이 공고는 어떤 사업인가요?</h2>';
+        if (it.method === "rfo_text" && it.summary) {
+          html += '<p class="desc-body">' + esc(it.summary) + "</p>";
+          html += '<p class="desc-src">설명 출처: 이 공고의 제안요청서(나라장터 첨부파일)에서 발췌</p>';
+        } else {
+          html += '<div class="no-desc"><b>제안요청서에서 설명을 뽑지 못했습니다.</b>';
+          html += "이 공고는 첨부 문서에서 사업 설명을 자동으로 추출하지 못했습니다. 아래 나라장터 상세 페이지에서 공고문과 제안요청서를 직접 확인하세요.</div>";
+        }
+
+        html += '<a class="btn-primary" href="' + it.url + '" target="_blank" rel="noopener">나라장터에서 상세 보기 ↗</a>';
+        html += '<p class="ext-note">나라장터(G2B) 상세 페이지가 새 창에서 열립니다.</p>';
+
+        detailCard.innerHTML = html;
+        lastScroll = window.scrollY;
+        document.body.classList.add("showing-detail");
+        window.scrollTo(0, 0);
+      }
+
+      document.getElementById("backBtn").addEventListener("click", function () {
+        document.body.classList.remove("showing-detail");
+        window.scrollTo(0, lastScroll);
+      });
+
+      renderList();
+    </script>
+  </body>
+</html>
